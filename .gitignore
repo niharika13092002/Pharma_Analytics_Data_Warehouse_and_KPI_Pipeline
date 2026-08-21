@@ -1,0 +1,27 @@
+# Environment variables file
+.env
+.env.local
+.env.*
+
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache and compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local log files and raw scraped datasets
+logs/
+raw/
+
+# PostgreSQL volume data (if run locally)
+postgres_data/
+.db/
+
+# OS-specific files
+.DS_Store
+Thumbs.db

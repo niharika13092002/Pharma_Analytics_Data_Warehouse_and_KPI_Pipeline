@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaBI - DailyMed Analytics & ETL Control Center</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <i class="fa-solid fa-prescription-bottle-medical logo-icon"></i>
+                <span class="logo-text">PharmaBI</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a class="nav-item active" onclick="switchTab('dashboard')">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('pipeline')">
+                    <i class="fa-solid fa-server"></i>
+                    <span>Data Pipeline</span>
+                </a>
+                <a class="nav-item" onclick="switchTab('explorer')">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Drug Explorer</span>
+                </a>
+                <a class="nav-item" href="/docs" target="_blank">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>API Reference</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>System Version: v1.0.0</p>
+                <p>PostgreSQL 16 DW</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="title-section">
+                    <h1 id="page-title">Analytics Dashboard</h1>
+                    <p id="page-subtitle">Interactive KPI reporting and warehouse metrics</p>
+                </div>
+                <div class="status-badge" onclick="refreshAllData()">
+                    <div class="status-pulse"></div>
+                    <span>Live DW Sync</span>
+                    <i class="fa-solid fa-rotate"></i>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard">
+                <!-- KPI metrics cards -->
+                <section class="kpi-grid">
+                    <div class="kpi-card drugs">
+                        <div class="kpi-info">
+                            <h3>Total Unique Drugs</h3>
+                            <div class="kpi-value" id="kpi-drugs">-</div>
+                        </div>
+                        <div class="kpi-icon-container">
+                            <i class="fa-solid fa-capsules"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card manufacturers">
+                        <div class="kpi-info">
+                            <h3>Manufacturers</h3>
+                            <div class="kpi-value" id="kpi-manufacturers">-</div>
+                        </div>
+                        <div class="kpi-icon-container">
+                            <i class="fa-solid fa-industry"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card labels">
+                        <div class="kpi-info">
+                            <h3>Active SPL Labels</h3>
+                            <div class="kpi-value" id="kpi-labels">-</div>
+                        </div>
+                        <div class="kpi-icon-container">
+                            <i class="fa-solid fa-file-medical"></i>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- First Row: Submission Trends & Product Types -->
+                <section class="charts-grid-row-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2>Monthly Submission Trends</h2>
+                            <p class="text-secondary"><i class="fa-regular fa-calendar"></i> Label date distribution</p>
+                        </div>
+                        <div id="chart-trends" style="min-height: 350px;"></div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2>Product Types</h2>
+                            <p class="text-secondary"><i class="fa-solid fa-shield-halved"></i> Rx vs OTC</p>
+                        </div>
+                        <div id="chart-product-types" style="min-height: 350px;"></div>
+                    </div>
+                </section>
+
+                <!-- Second Row: Top Manufacturers & Top Dosage Forms -->
+                <section class="charts-grid-row-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2>Top Manufacturers</h2>
+                            <p class="text-secondary"><i class="fa-solid fa-ranking-star"></i> By unique drug count</p>
+                        </div>
+                        <div id="chart-manufacturers" style="min-height: 350px;"></div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2>Top Dosage Forms</h2>
+                            <p class="text-secondary"><i class="fa-solid fa-pills"></i> Drug delivery types</p>
+                        </div>
+                        <div id="chart-dosage-forms" style="min-height: 350px;"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Pipeline Management View -->
+            <div id="view-pipeline" style="display: none;">
+                <div class="data-table-section" style="margin-bottom: 2rem;">
+                    <div class="chart-header">
+                        <h2>ETL Orchestration</h2>
+                        <p class="text-secondary">Run scraping sessions and load new DailyMed batches</p>
+                    </div>
+                    <div style="display: flex; gap: 1.5rem; margin-top: 1.5rem;">
+                        <button class="status-badge" style="padding: 1rem 2rem; border-radius: 12px; background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); color: var(--accent-blue); font-size: 1rem;" onclick="triggerScraper()">
+                            <i class="fa-solid fa-spider"></i> Trigger Python Scraper
+                        </button>
+                        <button class="status-badge" style="padding: 1rem 2rem; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--accent-emerald); font-size: 1rem;" onclick="triggerETL()">
+                            <i class="fa-solid fa-filter"></i> Run ETL Pipeline
+                        </button>
+                    </div>
+                </div>
+
+                <div class="data-table-section">
+                    <div class="chart-header">
+                        <h2>Pipeline Execution Status</h2>
+                        <p class="text-secondary">Console messages and pipeline execution reports</p>
+                    </div>
+                    <pre id="console-output" style="background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-card); border-radius: 12px; padding: 1.5rem; color: #38bdf8; font-family: monospace; font-size: 0.9rem; min-height: 250px; overflow-y: auto; max-height: 400px; white-space: pre-wrap;">
+Ready to start pipeline operations. Click one of the buttons above to trigger a process.
+                    </pre>
+                </div>
+            </div>
+
+            <!-- Drug Explorer Table View -->
+            <div id="view-explorer">
+                <section class="data-table-section">
+                    <div class="table-controls">
+                        <h2>Warehouse Data Records</h2>
+                        <div class="search-container">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="search-box" class="search-input" placeholder="Search drug name, manufacturer..." onkeyup="filterTable()">
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="data-table" id="drugs-table">
+                            <thead>
+                                <tr>
+                                    <th>Drug Name</th>
+                                    <th>Active Ingredient</th>
+                                    <th>Dosage Form</th>
+                                    <th>Route</th>
+                                    <th>Product Type</th>
+                                    <th>Manufacturer</th>
+                                    <th>Marketing Status</th>
+                                    <th>Label Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+                                        <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                        Syncing with PostgreSQL...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Javascript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
